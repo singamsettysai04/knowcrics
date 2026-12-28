@@ -1,0 +1,212 @@
+import { FieldingPosition } from '../types/cricket';
+
+// Coordinates in 3D stadium space:
+// Pitch runs along Z axis from -4 (bowler end) to +4 (batter end).
+// Batter is at [0, 0, +3.5] facing -Z (toward bowler at [0, 0, -4]).
+// Right-handed batter: Off side = -X (viewer's left when looking from bowler, or +X depending on camera;
+// let's use standard: looking from bowler (Z=-4) toward batter (Z=+3.5):
+// Off-side for RHB is to the LEFT (-X)? Wait: RHB stands on leg stump (left of stumps from bowler's view? No! From bowler's view at Z=-4 looking toward Z=+3.5:
+// RHB faces bowler, so RHB's body is on the off-side? No, RHB stands to the RIGHT of the stumps from bowler's view? Wait:
+// Let's check: RHB holds bat on their right side. Looking from bowler toward RHB: RHB's chest faces right (+X), their left shoulder points at bowler (-Z).
+// So RHB's legs are on the RIGHT (+X = Leg Side) and the bat/off-side is on the LEFT (-X = Off Side)!
+// Let's verify: Looking from wicketkeeper (Z=+5) toward bowler (Z=-4): RHB stands on the LEFT (-X? No, their body is on the left of stumps, so Leg Side is LEFT (-X from keeper? Wait: if RHB faces bowler (-Z), their left side is -X! Wait: if I face North (-Z), my left hand points West (-X) and my right hand points East (+X).
+// RHB stands with left shoulder pointing North (-Z, toward bowler). So their chest faces East (+X)! Wait: if I face East (+X) and look North (-Z), my legs are on the West (-X)? No! If I stand on the pitch facing East (+X), my back is West (-X) and my front/bat is East (+X)? No, RHB's bat is in front of their body, toward the stumps! So if stumps are at X=0, RHB stands at X = -0.3 (West) facing East (+X), OR stands at X = +0.3 (East) facing West (-X)?
+// Let's check: RHB's LEFT shoulder points at bowler (-Z). For your left shoulder to point North (-Z), you MUST face East (+X)!
+// And since the stumps are in front of your bat (or rather, you guard the stumps which are on your right/behind you? No, the stumps are to your RIGHT? No, if you face East (+X), North (-Z) is your LEFT, South (+Z) is your RIGHT! And the stumps are behind your back? No, the stumps are at X=0, Z=+3.8 (South of the popping crease). So the batter stands on the leg-side of the stumps (X = -0.35, West) facing East (+X)? Yes! Then the off-side of the field is East (+X), and the leg-side is West (-X)!
+// Let's double check! Standing behind the wicketkeeper at Z=+5 looking North (-Z):
+// East (+X) is to your RIGHT! And for a Right-Handed Batter, the Off Side IS to the right of the wicketkeeper!
+// West (-X) is to your LEFT! And for a Right-Handed Batter, the Leg Side IS to the left of the wicketkeeper!
+// BINGO! +X = Off Side, -X = Leg Side, +Z = Behind Batter (Wicketkeeper end), -Z = In Front of Batter (Bowler end).
+
+export const FIELDING_POSITIONS: FieldingPosition[] = [
+  {
+    id: 'slip',
+    name: 'First Slip',
+    zone: 'Close Catching',
+    coords: [0.95, 0, 5.2],
+    whereStands: 'Right next to the wicketkeeper on the off side, slightly behind the stumps.',
+    responsibilities: 'Catches sharp outside edges flying off the batter’s bat.',
+    whyUsed: 'Fast bowlers induce edges that travel too fast for the wicketkeeper alone to cover.',
+    example: 'A 140 km/h outswinger kisses the bat’s edge and flies waist-high to First Slip.',
+  },
+  {
+    id: 'second-slip',
+    name: 'Second Slip',
+    zone: 'Close Catching',
+    coords: [1.75, 0, 5.0],
+    whereStands: 'Just wider than First Slip on the off side.',
+    responsibilities: 'Covers wider edges when the batter pokes away from their body.',
+    whyUsed: 'Essential with a brand-new ball in Test cricket when swing and bounce are high.',
+    example: 'An angled edge flies between First Slip and Gully—Second Slip dives to grab it.',
+  },
+  {
+    id: 'third-slip',
+    name: 'Third Slip',
+    zone: 'Close Catching',
+    coords: [2.55, 0, 4.7],
+    whereStands: 'Outside Second Slip in an attacking slip cordon.',
+    responsibilities: 'Catches thick edges from aggressive drives or square pushes.',
+    whyUsed: 'Signals an ultra-attacking bowling plan to take early wickets.',
+    example: 'Early on Day 1 of a Test match, captains often deploy 3 slips to hunt new-ball edges.',
+  },
+  {
+    id: 'gully',
+    name: 'Gully',
+    zone: 'Close Catching',
+    coords: [3.6, 0, 4.1],
+    whereStands: 'Between the slip cordon and Backward Point, at a 45° angle behind the batter.',
+    responsibilities: 'Takes blazing, high-speed catches from slashes and square drives.',
+    whyUsed: 'Batters trying to cut or drive wide balls often slice them straight toward Gully.',
+    example: 'Requires elite reflexes—like Jonty Rhodes or Ravindra Jadeja flying horizontally.',
+  },
+  {
+    id: 'backward-point',
+    name: 'Backward Point',
+    zone: 'Off Side Ring',
+    coords: [6.2, 0, 3.8],
+    whereStands: 'Slightly behind square on the off side, near the 30-yard circle.',
+    responsibilities: 'Stops late cuts and slices while catching aerial mistimed cut shots.',
+    whyUsed: 'Cuts off easy boundaries behind square when bowlers bowl wide of off stump.',
+    example: 'A batter tries a late cut off a spinner and hits it straight to Backward Point.',
+  },
+  {
+    id: 'point',
+    name: 'Point',
+    zone: 'Off Side Ring',
+    coords: [7.2, 0, 2.4],
+    whereStands: 'Directly square of the batter on the off side, along the inner circle.',
+    responsibilities: 'Patrols the busiest off-side zone, diving to stop hard square cuts.',
+    whyUsed: 'Usually occupied by the team’s most agile, athletic fielder.',
+    example: 'A fierce cut shot is intercepted by a full-length dive at Point, saving 4 runs.',
+  },
+  {
+    id: 'cover',
+    name: 'Cover',
+    zone: 'Off Side Ring',
+    coords: [6.6, 0, -0.5],
+    whereStands: 'In front of square on the off side, between Point and Extra Cover.',
+    responsibilities: 'Blocks cover drives and prevents quick singles into the off-side gap.',
+    whyUsed: 'The cover drive is a batter’s favorite scoring shot, so Cover is a vital defender.',
+    example: 'Virat Kohli’s cover drive races toward the boundary unless Cover cuts it off.',
+  },
+  {
+    id: 'extra-cover',
+    name: 'Extra Cover',
+    zone: 'Off Side Ring',
+    coords: [5.2, 0, -3.2],
+    whereStands: 'Between Cover and Mid-off along the 30-yard circle.',
+    responsibilities: 'Stops lofted or crisp inside-out drives through the off side.',
+    whyUsed: 'Closes the gap between Cover and Mid-off against attacking batters.',
+    example: 'A batter steps out to a spinner and drives inside-out—Extra Cover catches it.',
+  },
+  {
+    id: 'mid-off',
+    name: 'Mid-Off',
+    zone: 'Off Side Ring',
+    coords: [2.6, 0, -5.2],
+    whereStands: 'Straight down the ground on the off side, near the inner circle.',
+    responsibilities: 'Prevents straight drives for boundaries and quick singles.',
+    whyUsed: 'One of the most standard positions in all formats—often where the captain stands to talk to the bowler.',
+    example: 'A batter mistimes a straight drive and chips it straight to Mid-Off.',
+  },
+  {
+    id: 'mid-on',
+    name: 'Mid-On',
+    zone: 'Leg Side Ring',
+    coords: [-2.6, 0, -5.2],
+    whereStands: 'Straight down the ground on the leg side, mirroring Mid-Off.',
+    responsibilities: 'Stops on-drives and straight hits while cutting off easy singles.',
+    whyUsed: 'Balances the inner ring and pressures batters who love hitting straight.',
+    example: 'A bowler bowls full on middle stump and Mid-On saves a certain boundary.',
+  },
+  {
+    id: 'midwicket',
+    name: 'Midwicket',
+    zone: 'Leg Side Ring',
+    coords: [-6.0, 0, -1.2],
+    whereStands: 'In front of square on the leg side, along the inner ring.',
+    responsibilities: 'Guards against flicks, pulls, and whipped leg-side shots.',
+    whyUsed: 'Crucial against wristy batters who flick deliveries off their pads.',
+    example: 'A batter flicks a full ball in the air and Midwicket takes a sharp catch.',
+  },
+  {
+    id: 'square-leg',
+    name: 'Square Leg',
+    zone: 'Leg Side Ring',
+    coords: [-7.0, 0, 2.5],
+    whereStands: 'Directly in line with the batter’s popping crease on the leg side.',
+    responsibilities: 'Stops pull shots, sweeps, and leg-side glances.',
+    whyUsed: 'Partners with the Square Leg umpire’s side of the field to choke leg-side scoring.',
+    example: 'A batter sweeps a spinner and hits it straight into Square Leg’s hands.',
+  },
+  {
+    id: 'fine-leg',
+    name: 'Fine Leg',
+    zone: 'Boundary',
+    coords: [-6.2, 0, 10.5],
+    whereStands: 'Deep behind the batter on the leg side, near the boundary.',
+    responsibilities: 'Stops glancing deflections, top-edged hooks, and leg-byes.',
+    whyUsed: 'Protects the boundary behind the batter when fast bowlers bowl short or down leg.',
+    example: 'A top-edged hook shot flies toward Fine Leg for a catch on the rope.',
+  },
+  {
+    id: 'third-man',
+    name: 'Third Man',
+    zone: 'Boundary',
+    coords: [6.8, 0, 10.2],
+    whereStands: 'Deep behind the batter on the off side near the boundary.',
+    responsibilities: 'Chases down thick edges, late cuts, and ramps past the slips.',
+    whyUsed: 'Essential in white-ball cricket where edges and ramp shots frequently fly behind square.',
+    example: 'A batter plays an upper-cut over slips, but Third Man intercepts it at the rope.',
+  },
+  {
+    id: 'long-off',
+    name: 'Long-Off',
+    zone: 'Boundary',
+    coords: [4.8, 0, -13.5],
+    whereStands: 'Right on the boundary straight down the ground on the off side.',
+    responsibilities: 'Catches lofted straight drives and saves sixes.',
+    whyUsed: 'Standard death-over boundary rider when batters try to hit straight sixes.',
+    example: 'A batter tries to clear the sight screen, but Long-Off leaps at the rope to catch it.',
+  },
+  {
+    id: 'long-on',
+    name: 'Long-On',
+    zone: 'Boundary',
+    coords: [-4.8, 0, -13.5],
+    whereStands: 'Right on the boundary straight down the ground on the leg side.',
+    responsibilities: 'Guards against massive leg-side lofted hits down the ground.',
+    whyUsed: 'Almost always present after the Powerplay in T20s and ODIs.',
+    example: 'A mistimed slog over the bowler’s head lands safely in Long-On’s hands.',
+  },
+  {
+    id: 'deep-cover',
+    name: 'Deep Cover',
+    zone: 'Boundary',
+    coords: [13.5, 0, -3.5],
+    whereStands: 'On the off-side boundary in front of square.',
+    responsibilities: 'Limits powerful cover drives to 1 or 2 runs instead of 4.',
+    whyUsed: 'Slows down boundary-scoring in the middle and death overs.',
+    example: 'A cracking drive splits the inner ring, but Deep Cover sprints across to keep it to 1 run.',
+  },
+  {
+    id: 'deep-midwicket',
+    name: 'Deep Midwicket',
+    zone: 'Boundary',
+    coords: [-12.5, 0, -4.5],
+    whereStands: 'On the leg-side boundary in front of square.',
+    responsibilities: 'Catches cow-corner slogs and hard pull shots.',
+    whyUsed: 'The #1 target zone for power-hitters in T20 cricket.',
+    example: 'A batter pulls a short ball flat—Deep Midwicket sprints in to complete a diving catch.',
+  },
+  {
+    id: 'deep-square-leg',
+    name: 'Deep Square Leg',
+    zone: 'Boundary',
+    coords: [-14.2, 0, 2.8],
+    whereStands: 'Directly square on the leg-side boundary.',
+    responsibilities: 'Catches hook shots, pull shots, and hard sweeps.',
+    whyUsed: 'Used as a trap when fast bowlers bowl bouncers.',
+    example: 'The bowler bangs in a bouncer and the batter hooks it straight to Deep Square Leg.',
+  },
+];
